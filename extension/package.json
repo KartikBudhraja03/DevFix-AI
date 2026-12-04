@@ -2,22 +2,118 @@
   "name": "devfix-ai",
   "displayName": "DevFix AI",
   "description": "AI-powered bug detection and automated debugging assistant for VS Code.",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "publisher": "devfix-ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KartikBudhraja03/DevFix-AI.git"
+  },
+  "keywords": [
+    "python",
+    "bug",
+    "debug",
+    "ai",
+    "ollama",
+    "quick fix",
+    "static analysis",
+    "cross-file analysis"
+  ],
   "engines": {
     "vscode": "^1.125.0"
   },
   "categories": [
+    "Linters",
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-    {
+      {
         "command": "devfix-ai.analyzeCurrentFile",
         "title": "DevFix AI: Analyze Current File"
+      },
+      {
+        "command": "devfix-ai.analyzeProject",
+        "title": "DevFix AI: Analyze Entire Project"
+      },
+      {
+        "command": "devfix-ai.clearDiagnostics",
+        "title": "DevFix AI: Clear Diagnostics and Suggested Fixes"
+      },
+      {
+        "command": "devfix-ai.showOutput",
+        "title": "DevFix AI: Show Analysis Output"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "devfix-ai.analyzeCurrentFile",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "devfix-ai.analyzeProject"
+        },
+        {
+          "command": "devfix-ai.clearDiagnostics"
+        },
+        {
+          "command": "devfix-ai.showOutput"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "devfix-ai.analyzeCurrentFile",
+          "when": "editorLangId == python",
+          "group": "devfix-ai@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DevFix AI",
+      "properties": {
+        "devfix-ai.python.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the Python executable used for syntax and AST analysis. Leave empty to use the interpreter selected in the Python extension, or `python3` / `python` from your PATH."
+        },
+        "devfix-ai.ai.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask the local Ollama model for an explanation and suggested fixes. Turn off to run only the static (syntax + AST) checks."
+        },
+        "devfix-ai.ai.maxLines": {
+          "type": "number",
+          "default": 800,
+          "minimum": 1,
+          "description": "Files longer than this many lines skip the AI review (static checks still run) to keep local inference fast."
+        },
+        "devfix-ai.ollama.url": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "Base URL of the Ollama server."
+        },
+        "devfix-ai.ollama.model": {
+          "type": "string",
+          "default": "qwen3:8b",
+          "description": "Ollama model used for bug analysis."
+        },
+        "devfix-ai.ollama.timeoutSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 10,
+          "description": "How long to wait for the model before giving up. Local models on CPU can be slow."
+        },
+        "devfix-ai.analyzeOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically analyze a Python file whenever it is saved. Runs quietly in the background; no pop-ups."
+        }
+      }
     }
-]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
@@ -25,17 +121,22 @@
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "npm run test:unit && npm run test:python",
+    "test:unit": "npm run compile && mocha --ui tdd --require ./out/test/unit/setup.js \"out/test/unit/**/*.test.js\"",
+    "test:python": "node scripts/runPythonTests.js",
+    "test:vscode": "npm run compile && vscode-test",
+    "package": "vsce package"
   },
   "devDependencies": {
-    "@types/vscode": "^1.125.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "typescript-eslint": "^8.61.1",
-    "eslint": "^10.5.0",
-    "typescript": "^6.0.3",
+    "@types/vscode": "^1.125.0",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "@vscode/test-electron": "^3.0.0",
+    "eslint": "^10.5.0",
+    "mocha": "^11.8.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1"
   },
   "overrides": {
     "diff": "^8.0.4",

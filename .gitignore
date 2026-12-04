@@ -150,3 +150,13 @@ __pycache__/
 
 # DevFix AI local test files
 *.pyc
+# VS Code extension packages
+*.vsix
+
+# Additional Python & OS caches
+.mypy_cache/
+.vscode-test/
+coverage/
+.DS_Store
+Thumbs.db
+*.tmp

@@ -1,5 +1,7 @@
-def greet(name):
-    message = "Hello " + name
-    return message
+def calculate(x):
+    result = x / 2
+    return result
 
-print(greet(10))
+print(calculate(10))
+
+
